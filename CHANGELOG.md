@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Fixed
 
 - Restore `py.typed` marker so type checkers recognize `hcl2` (and `cli`) as typed packages. ([#298](https://github.com/amplify-education/python-hcl2/issues/298))
+- `jsontohcl2 --fragment` is now orthogonal to the output-mode flags and can be combined with them (e.g. `--fragment --dry-run`) instead of being rejected. ([#292](https://github.com/amplify-education/python-hcl2/issues/292))
 
 ## \[8.1.2\] - 2026-04-10
 

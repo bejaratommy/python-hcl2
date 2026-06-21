@@ -228,37 +228,41 @@ class TestMutuallyExclusiveModes(TestCase):
                         main()
                     self.assertEqual(cm.exception.code, 2)
 
-    def test_diff_and_fragment_rejected(self):
-        """Fix #5: --diff and --fragment cannot be combined."""
+    def test_diff_and_fragment_uses_fragment(self):
+        """Fix #292: --fragment is orthogonal and takes precedence over --diff."""
         with tempfile.TemporaryDirectory() as tmpdir:
             path = os.path.join(tmpdir, "test.json")
             _write_file(path, SIMPLE_JSON)
 
-            stderr = StringIO()
+            stdout = StringIO()
             with patch(
                 "sys.argv",
                 ["jsontohcl2", "--diff", path, "--fragment", path],
             ):
-                with patch("sys.stderr", stderr):
-                    with self.assertRaises(SystemExit) as cm:
-                        main()
-                    self.assertEqual(cm.exception.code, 2)
+                with patch("sys.stdout", stdout):
+                    main()
 
-    def test_dry_run_and_fragment_rejected(self):
-        """Fix #5: --dry-run and --fragment cannot be combined."""
+            output = stdout.getvalue()
+            self.assertIn("x", output)
+            self.assertIn("1", output)
+
+    def test_dry_run_and_fragment_allowed(self):
+        """Fix #292: --dry-run and --fragment can be combined."""
         with tempfile.TemporaryDirectory() as tmpdir:
             path = os.path.join(tmpdir, "test.json")
             _write_file(path, SIMPLE_JSON)
 
-            stderr = StringIO()
+            stdout = StringIO()
             with patch(
                 "sys.argv",
                 ["jsontohcl2", "--dry-run", "--fragment", path],
             ):
-                with patch("sys.stderr", stderr):
-                    with self.assertRaises(SystemExit) as cm:
-                        main()
-                    self.assertEqual(cm.exception.code, 2)
+                with patch("sys.stdout", stdout):
+                    main()
+
+            output = stdout.getvalue()
+            self.assertIn("x", output)
+            self.assertIn("1", output)
 
 
 class TestDirectoryWithoutOutput(TestCase):
