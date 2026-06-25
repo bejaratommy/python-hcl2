@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- Wire up the `with_meta` serialization option (and the `--with-meta` CLI flag) so output again includes `__start_line__` / `__end_line__` keys. The flag was accepted but had no effect since the v8 overhaul. ([#291](https://github.com/amplify-education/python-hcl2/issues/291))
 - Restore `py.typed` marker so type checkers recognize `hcl2` (and `cli`) as typed packages. ([#298](https://github.com/amplify-education/python-hcl2/issues/298))
 
 ## \[8.1.2\] - 2026-04-10

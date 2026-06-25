@@ -5,7 +5,7 @@ from typing import Tuple, Any, List, Union, Optional
 
 from lark.tree import Meta
 
-from hcl2.const import IS_BLOCK, INLINE_COMMENTS_KEY
+from hcl2.const import IS_BLOCK, INLINE_COMMENTS_KEY, START_LINE_KEY, END_LINE_KEY
 from hcl2.rules.abstract import LarkRule, LarkToken
 from hcl2.rules.expressions import ExprTermRule
 from hcl2.rules.literal_rules import IdentifierRule
@@ -98,6 +98,10 @@ class BodyRule(LarkRule):
                 result["__comments__"] = comments
             if inline_comments:
                 result[INLINE_COMMENTS_KEY] = inline_comments
+
+        if options.with_meta and not self._meta.empty:
+            result[START_LINE_KEY] = self._meta.line
+            result[END_LINE_KEY] = self._meta.end_line
 
         return dict(result.items())
 

@@ -56,6 +56,28 @@ class TestLoads(TestCase):
         # Verify the option is accepted and produces a dict with expected content
         self.assertIsInstance(result, dict)
 
+    def test_with_meta_adds_line_numbers(self):
+        result = loads(
+            "x = 1\n", serialization_options=SerializationOptions(with_meta=True)
+        )
+        self.assertEqual(result["x"], 1)
+        self.assertEqual(result["__start_line__"], 1)
+        self.assertGreaterEqual(result["__end_line__"], result["__start_line__"])
+
+    def test_with_meta_adds_line_numbers_to_block_body(self):
+        result = loads(
+            BLOCK_HCL, serialization_options=SerializationOptions(with_meta=True)
+        )
+        # The block body (wherever it nests under the label keys) carries the
+        # line metadata.
+        self.assertIn("__start_line__", str(result))
+        self.assertIn("__end_line__", str(result))
+
+    def test_without_meta_has_no_line_numbers(self):
+        result = loads("x = 1\n")
+        self.assertNotIn("__start_line__", result)
+        self.assertNotIn("__end_line__", result)
+
     def test_block_parsing(self):
         result = loads(BLOCK_HCL)
         self.assertIn("resource", result)
