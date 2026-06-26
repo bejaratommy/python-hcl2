@@ -157,6 +157,16 @@ def _split_path(path_str: str) -> List[Tuple[bool, str]]:
                 current.append(path_str[i])
                 i += 1
         elif char == "." and bracket_depth == 0 and paren_depth == 0:
+            # jq-style bracket application: ".[" applies the following bracket
+            # (".[*]", ".[N]", ".[select(...)]") to the current segment rather
+            # than acting as a separator, mirroring jq's ".[]" alias.
+            if i + 1 < len(path_str) and path_str[i + 1] == "[":
+                if not current and not result:
+                    raise QuerySyntaxError(
+                        f"Path cannot start with '.': {path_str!r}"
+                    )
+                i += 1  # skip the dot; keep collecting into the current segment
+                continue
             # Emit current segment if any
             if current:
                 result.append((False, "".join(current)))

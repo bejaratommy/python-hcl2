@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Fixed
 
 - Restore `py.typed` marker so type checkers recognize `hcl2` (and `cli`) as typed packages. ([#298](https://github.com/amplify-education/python-hcl2/issues/298))
+- `hq` paths using the jq-style `.[...]` form (e.g. `module.[select(...)]`, `module.[*]`, `module.[0]`) no longer raise a syntax error; the `.` before `[` is now treated as bracket application, matching the `~[...]` and `[...]` forms. ([#290](https://github.com/amplify-education/python-hcl2/issues/290))
 
 ## \[8.1.2\] - 2026-04-10
 

@@ -211,3 +211,39 @@ class TestParsePath(TestCase):
         segments = parse_path("resource.[].tags")
         expected = parse_path("resource[*].tags")
         self.assertEqual(segments, expected)
+
+    def test_jq_bracket_select(self):
+        """module.[select(...)] is equivalent to module[select(...)]"""
+        segments = parse_path("module.[select(.source)]")
+        expected = parse_path("module[select(.source)]")
+        self.assertEqual(segments, expected)
+        self.assertEqual(len(segments), 1)
+        self.assertEqual(segments[0].name, "module")
+        self.assertIsNotNone(segments[0].predicate)
+
+    def test_jq_bracket_wildcard(self):
+        """module.[*] is equivalent to module[*]"""
+        segments = parse_path("module.[*]")
+        expected = parse_path("module[*]")
+        self.assertEqual(segments, expected)
+        self.assertTrue(segments[0].select_all)
+
+    def test_jq_bracket_index(self):
+        """module.[0] is equivalent to module[0]"""
+        segments = parse_path("module.[0]")
+        expected = parse_path("module[0]")
+        self.assertEqual(segments, expected)
+        self.assertEqual(segments[0].index, 0)
+
+    def test_jq_bracket_select_chained(self):
+        """a.b.[select(...)] applies the bracket to b, not a new segment"""
+        segments = parse_path("a.b.[select(.x)]")
+        self.assertEqual(len(segments), 2)
+        self.assertEqual(segments[0].name, "a")
+        self.assertEqual(segments[1].name, "b")
+        self.assertIsNotNone(segments[1].predicate)
+
+    def test_jq_bracket_leading_raises(self):
+        """.[select(...)] with no preceding segment is still invalid"""
+        with self.assertRaises(QuerySyntaxError):
+            parse_path(".[select(.x)]")
