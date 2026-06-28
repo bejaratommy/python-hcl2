@@ -78,6 +78,11 @@ class DeserializerOptions:
     object_elements_colon: bool = False
     # Append a trailing comma after each object element.
     object_elements_trailing_comma: bool = True
+    # Wrap bare block labels in double quotes (e.g. resource "aws_instance" "web"
+    # instead of resource aws_instance web). The block type stays unquoted, and
+    # labels that are already quoted or are ${...} expressions are left untouched.
+    # Terraform's style guide and `terraform fmt` expect quoted labels.
+    quote_block_labels: bool = False
     # with_comments: bool = False # TODO
 
 
@@ -312,14 +317,28 @@ class BaseDeserializer(LarkElementTreeDeserializer):
                 # Multiple keys = this is the body
                 break
 
+        # The first entry is the block type and must stay unquoted; the rest are
+        # labels, which can optionally be wrapped in double quotes.
         return BlockRule(
             [
-                *[self._deserialize(label) for label in labels],
+                self._deserialize(labels[0]),
+                *[self._deserialize_label(label) for label in labels[1:]],
                 LBRACE(),
                 self._deserialize(body),
                 RBRACE(),
             ]
         )
+
+    def _deserialize_label(self, label: str) -> LarkElement:
+        """Deserialize a block label, optionally quoting bare identifiers."""
+        if (
+            self.options.quote_block_labels
+            and isinstance(label, str)
+            and not (label.startswith('"') and label.endswith('"'))
+            and not self._is_expression(label)
+        ):
+            return self._deserialize_string(f'"{label}"')
+        return self._deserialize(label)
 
     def _deserialize_attribute(self, name: str, value: Any) -> AttributeRule:
         expr_term = self._deserialize(value)

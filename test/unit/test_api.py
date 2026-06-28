@@ -20,6 +20,7 @@ from hcl2.api import (
     serialize,
     query,
 )
+from hcl2.const import IS_BLOCK
 from hcl2.deserializer import DeserializerOptions
 from hcl2.formatter import FormatterOptions
 from hcl2.rules.base import StartRule
@@ -118,6 +119,26 @@ class TestDumps(TestCase):
     def test_with_formatter_options(self):
         result = dumps(SIMPLE_DICT, formatter_options=FormatterOptions())
         self.assertIsInstance(result, str)
+
+    def test_quote_block_labels(self):
+        data = {
+            "resource": [
+                {"aws_instance": {"web": {"ami": '"abc-123"', IS_BLOCK: True}}}
+            ],
+            IS_BLOCK: True,
+        }
+        result = dumps(
+            data, deserializer_options=DeserializerOptions(quote_block_labels=True)
+        )
+        self.assertIn('resource "aws_instance" "web" {', result)
+
+    def test_block_labels_unquoted_by_default(self):
+        data = {
+            "resource": [{"aws_instance": {"web": {IS_BLOCK: True}}}],
+            IS_BLOCK: True,
+        }
+        result = dumps(data)
+        self.assertIn("resource aws_instance web {", result)
 
 
 class TestDump(TestCase):

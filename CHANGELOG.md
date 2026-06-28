@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## \[Unreleased\]
 
+### Added
+
+- `DeserializerOptions.quote_block_labels` to wrap block labels in double quotes (e.g. `resource "aws_instance" "web"`), matching what `terraform fmt` expects. ([#297](https://github.com/amplify-education/python-hcl2/issues/297))
+
 ### Fixed
 
 - Restore `py.typed` marker so type checkers recognize `hcl2` (and `cli`) as typed packages. ([#298](https://github.com/amplify-education/python-hcl2/issues/298))

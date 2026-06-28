@@ -50,6 +50,7 @@ class TestDeserializerOptions(TestCase):
         self.assertFalse(opts.strings_to_heredocs)
         self.assertFalse(opts.object_elements_colon)
         self.assertTrue(opts.object_elements_trailing_comma)
+        self.assertFalse(opts.quote_block_labels)
 
 
 # --- load_python top-level dispatch ---
@@ -316,6 +317,33 @@ class TestDeserializeBlock(TestCase):
         # Should have one attribute (name), __is_block__ is skipped
         attrs = [c for c in body.children if isinstance(c, AttributeRule)]
         self.assertEqual(len(attrs), 1)
+
+    def test_quote_block_labels_quotes_labels_not_type(self):
+        d = _deser(DeserializerOptions(quote_block_labels=True))
+        block_data = {"aws_instance": {"web": {IS_BLOCK: True}}}
+        result = d._deserialize_block("resource", block_data)
+        # Block type stays an unquoted identifier.
+        self.assertIsInstance(result.labels[0], IdentifierRule)
+        self.assertEqual(result.labels[0].token.value, "resource")
+        # Labels become quoted strings.
+        self.assertIsInstance(result.labels[1], StringRule)
+        self.assertIsInstance(result.labels[2], StringRule)
+        self.assertEqual(result.labels[1].serialize(), '"aws_instance"')
+        self.assertEqual(result.labels[2].serialize(), '"web"')
+
+    def test_quote_block_labels_disabled_by_default(self):
+        d = _deser()
+        block_data = {"aws_instance": {"web": {IS_BLOCK: True}}}
+        result = d._deserialize_block("resource", block_data)
+        for label in result.labels:
+            self.assertIsInstance(label, IdentifierRule)
+
+    def test_quote_block_labels_leaves_prequoted_labels_untouched(self):
+        d = _deser(DeserializerOptions(quote_block_labels=True))
+        block_data = {'"aws_instance"': {IS_BLOCK: True}}
+        result = d._deserialize_block("resource", block_data)
+        self.assertIsInstance(result.labels[1], StringRule)
+        self.assertEqual(result.labels[1].serialize(), '"aws_instance"')
 
 
 # --- container deserialization ---

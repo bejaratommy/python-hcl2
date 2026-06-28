@@ -130,6 +130,7 @@ text = dumps(data, deserializer_options=DeserializerOptions(
 | `strings_to_heredocs` | `bool` | `False` | Convert strings with `\n` to heredocs |
 | `object_elements_colon` | `bool` | `False` | Use `:` instead of `=` in object elements |
 | `object_elements_trailing_comma` | `bool` | `True` | Add trailing commas in object elements |
+| `quote_block_labels` | `bool` | `False` | Wrap block labels in double quotes (e.g. `resource "aws_instance" "web"`), as `terraform fmt` expects |
 
 ### FormatterOptions
 
