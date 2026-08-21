@@ -80,6 +80,27 @@ class TestLoads(TestCase):
         # No __is_block__ marker
         self.assertNotIn("__is_block__", body)
 
+    def test_negative_int_literal(self):
+        result = loads("x = -3\n")
+        self.assertEqual(result["x"], -3)
+        self.assertIsInstance(result["x"], int)
+
+    def test_negative_int_literal_multiple_digits(self):
+        result = loads("x = -35\n")
+        self.assertEqual(result["x"], -35)
+        self.assertIsInstance(result["x"], int)
+
+    def test_negative_float_literal(self):
+        result = loads("x = -3.5\n")
+        self.assertEqual(result["x"], -3.5)
+        self.assertIsInstance(result["x"], float)
+
+    def test_negative_int_literal_in_tuple_and_object(self):
+        result = loads("x = [-1, 2]\ny = { a = -1, b = 2 }\n")
+        self.assertEqual(result["x"], [-1, 2])
+        self.assertEqual(result["y"]["a"], -1)
+        self.assertEqual(result["y"]["b"], 2)
+
 
 class TestLoad(TestCase):
     def test_from_file(self):

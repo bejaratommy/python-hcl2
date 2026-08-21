@@ -25,11 +25,10 @@ ESCAPED_INTERPOLATION.2: /\$\$\{[^}]*\}/
 ESCAPED_DIRECTIVE.2: /%%\{[^}]*\}/
 STRING_CHARS.1: /(?:(?!\$\$\{)(?!\$\{)(?!%%\{)(?!%\{)[^"\\]|\\.|(?:\$(?!\$?\{))|(?:%(?!%?\{)))+/
 DECIMAL : "0".."9"
-NEGATIVE_DECIMAL : "-" DECIMAL
 EXP_MARK : ("e" | "E") ("+" | "-")? DECIMAL+
-INT_LITERAL: NEGATIVE_DECIMAL? DECIMAL+
-FLOAT_LITERAL: (NEGATIVE_DECIMAL? DECIMAL+ | NEGATIVE_DECIMAL+) "." DECIMAL+ (EXP_MARK)?
-               | (NEGATIVE_DECIMAL? DECIMAL+ | NEGATIVE_DECIMAL+) (EXP_MARK)
+INT_LITERAL: "-"? DECIMAL+
+FLOAT_LITERAL: "-"? DECIMAL+ "." DECIMAL+ (EXP_MARK)?
+               | "-"? DECIMAL+ (EXP_MARK)
 
 // Operators
 DOUBLE_EQ : "=="

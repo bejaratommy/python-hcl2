@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Fixed
 
 - Restore `py.typed` marker so type checkers recognize `hcl2` (and `cli`) as typed packages. ([#298](https://github.com/amplify-education/python-hcl2/issues/298))
+- Negative single-digit integer literals (e.g. `-3`) now load as `int` instead of the expression string `${-3}`. ([#307](https://github.com/amplify-education/python-hcl2/issues/307))
 
 ## \[8.1.2\] - 2026-04-10
 
